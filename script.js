@@ -7,29 +7,44 @@
   const siteHeader = document.querySelector('.header');
 
   if (menuButton && nav) {
+    // Move the drawer outside .site-shell so its overflow clipping cannot cut it off.
+    document.body.appendChild(nav);
+    const backdrop = document.createElement('button');
+    backdrop.className = 'nav-backdrop';
+    backdrop.type = 'button';
+    backdrop.setAttribute('aria-label', 'Close navigation menu');
+    document.body.appendChild(backdrop);
+
+    const closeControl = document.createElement('button');
+    closeControl.className = 'nav-close';
+    closeControl.type = 'button';
+    closeControl.textContent = 'Close ×';
+    nav.insertBefore(closeControl, nav.firstChild);
+
     const closeMenu = () => {
       nav.classList.remove('open');
-      if (siteHeader) siteHeader.classList.remove('menu-open');
+      backdrop.classList.remove('open');
       document.body.classList.remove('menu-open');
+      if (siteHeader) siteHeader.classList.remove('menu-open');
       menuButton.setAttribute('aria-expanded', 'false');
       menuButton.textContent = 'Menu +';
     };
     const openMenu = () => {
       nav.classList.add('open');
-      if (siteHeader) siteHeader.classList.add('menu-open');
+      backdrop.classList.add('open');
       document.body.classList.add('menu-open');
+      if (siteHeader) siteHeader.classList.add('menu-open');
       menuButton.setAttribute('aria-expanded', 'true');
       menuButton.textContent = 'Close ×';
     };
     menuButton.addEventListener('click', () => {
       nav.classList.contains('open') ? closeMenu() : openMenu();
     });
+    closeControl.addEventListener('click', closeMenu);
+    backdrop.addEventListener('click', closeMenu);
     nav.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape') closeMenu();
-    });
-    document.addEventListener('click', event => {
-      if (nav.classList.contains('open') && !nav.contains(event.target) && !menuButton.contains(event.target)) closeMenu();
     });
   }
 
