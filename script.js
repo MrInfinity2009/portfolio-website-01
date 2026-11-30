@@ -4,15 +4,18 @@
   const cursorGlow = document.querySelector('.cursor-glow');
   const menuButton = document.querySelector('.menu-toggle');
   const nav = document.querySelector('.nav');
+  const siteHeader = document.querySelector('.header');
 
   if (menuButton && nav) {
     menuButton.addEventListener('click', () => {
       const isOpen = nav.classList.toggle('open');
       menuButton.setAttribute('aria-expanded', String(isOpen));
+      if (siteHeader) siteHeader.classList.toggle('menu-open', isOpen);
       menuButton.textContent = isOpen ? 'Close −' : 'Menu +';
     });
     nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
       nav.classList.remove('open');
+      if (siteHeader) siteHeader.classList.remove('menu-open');
       menuButton.setAttribute('aria-expanded', 'false');
       menuButton.textContent = 'Menu +';
     }));
