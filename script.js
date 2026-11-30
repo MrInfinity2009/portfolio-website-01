@@ -7,8 +7,23 @@
   const siteHeader = document.querySelector('.header');
 
   if (menuButton && nav) {
-    // Move the drawer outside .site-shell so its overflow clipping cannot cut it off.
-    document.body.appendChild(nav);
+    // Keep desktop navigation inside the header. Move it to body only on mobile,
+    // where the fixed drawer must escape .site-shell overflow clipping.
+    const originalParent = nav.parentNode;
+    const originalNextSibling = nav.nextSibling;
+    const mobileLayout = window.matchMedia('(max-width: 620px)');
+    const placeNavigation = () => {
+      if (mobileLayout.matches) {
+        if (nav.parentNode !== document.body) document.body.appendChild(nav);
+      } else {
+        nav.classList.remove('open');
+        backdrop.classList.remove('open');
+        document.body.classList.remove('menu-open');
+        if (nav.parentNode !== originalParent) {
+          originalParent.insertBefore(nav, originalNextSibling);
+        }
+      }
+    };
     const backdrop = document.createElement('button');
     backdrop.className = 'nav-backdrop';
     backdrop.type = 'button';
@@ -20,6 +35,8 @@
     closeControl.type = 'button';
     closeControl.textContent = 'Close ×';
     nav.insertBefore(closeControl, nav.firstChild);
+    placeNavigation();
+    mobileLayout.addEventListener('change', placeNavigation);
 
     const closeMenu = () => {
       nav.classList.remove('open');
